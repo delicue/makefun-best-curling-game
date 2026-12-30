@@ -21,6 +21,46 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const EXPECTED_SHOTS = ['1-start.jpg', '2-play.jpg', '3-end.jpg'] as const;
+
+/** Confirm the curling entry is complete before anything is copied to the output directory. */
+function preflightEntry(root: string): string[] {
+  const problems: string[] = [];
+  const needFile = (rel: string, minBytes = 1): void => {
+    const path = join(root, rel);
+    if (!existsSync(path)) {
+      problems.push(`${rel} is missing`);
+      return;
+    }
+    const st = lstatSync(path);
+    if (!st.isFile()) {
+      problems.push(`${rel} is not a regular file`);
+      return;
+    }
+    if (st.size < minBytes) problems.push(`${rel} is empty`);
+  };
+
+  needFile('game/index.html', 64);
+  needFile('game/style.css', 32);
+  for (const mod of ['game.js', 'render.js', 'physics.js', 'rules.js', 'ai.js', 'audio.js', 'constants.js']) {
+    needFile(`game/js/${mod}`, 32);
+  }
+  for (const name of EXPECTED_SHOTS) needFile(`screenshots/${name}`, 32);
+
+  const shotsDir = join(root, 'screenshots');
+  if (existsSync(shotsDir) && lstatSync(shotsDir).isDirectory()) {
+    const extras = readdirSync(shotsDir).filter((name) => !name.startsWith('.') && !EXPECTED_SHOTS.includes(name as (typeof EXPECTED_SHOTS)[number]));
+    if (extras.length > 0) problems.push(`screenshots/ has unexpected files: ${extras.join(', ')}`);
+  }
+  return problems;
+}
+
+const preflight = preflightEntry(here);
+if (preflight.length > 0) {
+  console.error('main.ts: pre-flight failed:');
+  for (const line of preflight) console.error(`  ${line}`);
+  process.exit(1);
+}
 
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
@@ -39,10 +79,11 @@ const caps: DossierCaps = {
   game_path_max_bytes: 1000,
 };
 try {
-  writeFileSync(
-    join(out, 'dossier.json'),
-    buildDossier(out, caps),
-  );
+  const dossierPath = join(out, 'dossier.json');
+  const dossier = buildDossier(out, caps);
+  writeFileSync(dossierPath, dossier);
+  const shotBytes = EXPECTED_SHOTS.map((name) => `${name} ${lstatSync(join(out, 'screenshots', name)).size}B`).join(', ');
+  console.log(`curling build ok: wrote ${dossierPath} (${dossier.byteLength} bytes); screenshots ${shotBytes}`);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The
