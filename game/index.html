@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Best Curling Game</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark"></span>
+        <div>
+          <strong>RINK CURLING</strong>
+          <small>Offline championship sheet</small>
+        </div>
+      </div>
+      <div class="hud-cluster">
+        <div id="hud-end" class="hud-pill">End 1 / 4</div>
+        <div id="hud-score" class="hud-pill scorepill"><span class="red">RED 0</span><span class="yel">YEL 0</span></div>
+        <div id="hud-hammer" class="hud-pill">Hammer: Yellow</div>
+      </div>
+      <button id="btn-mute" type="button">Sound On</button>
+    </header>
+
+    <main class="stage">
+      <section class="rink-wrap">
+        <canvas id="rink"></canvas>
+        <div id="banner" class="banner hidden"></div>
+      </section>
+      <aside class="rail">
+        <div class="panel">
+          <h2>House</h2>
+          <canvas id="house" width="260" height="220"></canvas>
+        </div>
+        <div class="panel">
+          <h2>Sheet map</h2>
+          <canvas id="minimap" width="280" height="168"></canvas>
+        </div>
+        <div class="panel scoreboard">
+          <h2>Match</h2>
+          <div id="end-grid" class="end-grid"></div>
+          <p id="turn-line" class="turn-line">Red to throw</p>
+          <p id="rule-line" class="rule-line">Free Guard Zone in effect</p>
+        </div>
+        <div class="panel meters">
+          <label>Power</label>
+          <div id="power-track" class="track"><div id="power-fill" class="fill power"></div><i class="mark hog"></i><i class="mark draw"></i><i class="mark take"></i></div>
+          <div class="marks"><span>Hog</span><span>Draw</span><span>Takeout</span></div>
+          <label>Sweep</label>
+          <div class="track"><div id="sweep-fill" class="fill sweep"></div></div>
+          <div class="spin-row">
+            <button id="btn-in" type="button" class="spin active">In-turn</button>
+            <button id="btn-out" type="button" class="spin">Out-turn</button>
+          </div>
+          <p class="hint">Aim with mouse or arrows. Hold Space or drag power, release to throw. Sweep with Space or rapid clicks.</p>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div id="overlay" class="overlay">
+    <div class="card" id="title-card">
+      <p class="eyebrow">Four-foot house. Sixteen stones. One hammer.</p>
+      <h1>RINK CURLING</h1>
+      <p class="lede">Draw, guard, freeze, or take out. Sweep to hold the line while the granite curls across pebbled ice.</p>
+      <div class="choice-row">
+        <button type="button" class="choice active" data-mode="ai">vs Tactical AI</button>
+        <button type="button" class="choice" data-mode="hotseat">2-Player Local</button>
+      </div>
+      <div class="choice-row">
+        <button type="button" class="choice active" data-ends="4">4-End Quick Match</button>
+        <button type="button" class="choice" data-ends="8">8-End Full Match</button>
+      </div>
+      <button id="btn-start" type="button" class="primary">Start Match</button>
+      <ol class="howto">
+        <li>Choose in-turn or out-turn curl, then set the aim line.</li>
+        <li>Hold to charge power and release to deliver from the hack.</li>
+        <li>Sweep while the stone glides to reduce friction and straighten the curl.</li>
+        <li>Closest stone to the button scores. Hammer throws last.</li>
+      </ol>
+    </div>
+
+    <div class="card hidden" id="end-card">
+      <p class="eyebrow" id="end-kicker">End complete</p>
+      <h1 id="end-title">Red scores 2</h1>
+      <p id="end-detail" class="lede">Closest to the button takes the house.</p>
+      <button id="btn-next-end" type="button" class="primary">Next End</button>
+    </div>
+
+    <div class="card hidden" id="match-card">
+      <div class="trophy" aria-hidden="true"></div>
+      <p class="eyebrow">Match complete</p>
+      <h1 id="match-title">Red wins</h1>
+      <p id="match-detail" class="lede">Final score</p>
+      <button id="btn-rematch" type="button" class="primary">Instant Rematch</button>
+      <button id="btn-menu" type="button" class="ghost">Back to Menu</button>
+    </div>
+  </div>
+
+  <script type="module" src="js/game.js"></script>
+</body>
+</html>
